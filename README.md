@@ -18,6 +18,16 @@ Todo corre en el navegador con [MediaPipe Hand Landmarker](https://ai.google.dev
 
 El progreso (estrellas por letra, mejor racha, exámenes) se guarda en tu navegador.
 
+## Referencias de cada letra
+
+Cada letra tiene tres vistas:
+
+- **📷 Foto:** foto oficial de una mano real haciendo la letra, del [Diccionario de LSC del INSOR](https://educativo.insor.gov.co/catdiccionario/alfabeto/), con flechas en las letras con movimiento. Se carga directamente desde el sitio del INSOR (no se copia en este repositorio). Con **🪞 Espejo** se invierte para que se vea igual que tu mano en la cámara.
+- **▶️ Video:** el fragmento de esa letra del video [Abecedario en Lengua de Señas Colombiana](https://www.youtube.com/watch?v=7SmEeoNeZXY) del canal SEÑANTES, que explica cada letra con trucos y subtítulos. Se reproduce incrustado desde YouTube.
+- **🖐 3D:** esquema generado por la app (sirve si no hay internet o si las otras fuentes cambian).
+
+En el **Examen** no se muestran referencias ni pistas.
+
 ## El alfabeto
 
 Son 27 letras (A–Z y Ñ). **G, H, J, Ñ, S y Z llevan movimiento** (↻ en la app):

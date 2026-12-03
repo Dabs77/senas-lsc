@@ -8,6 +8,7 @@ import { evaluate } from "./rules.js";
 import { Trail, matchTrail, History, matchTransition, matchShake } from "./motion.js";
 import { LETTERS, WORDS } from "./letters.js";
 import { drawReference } from "./handmodel.js";
+import { PHOTOS, INSOR_PAGE, VIDEO_PAGE, VIDEO_TIMES, videoEmbedUrl } from "./refs.js";
 
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const MODEL_URL =
@@ -132,12 +133,78 @@ function setTarget(id) {
   S.history.clear();
   const l = BY_ID[id];
   $("#targetLetter").textContent = l.id;
-  const rc = $("#refCanvas");
-  drawReference(rc.getContext("2d"), l.pose, rc.width, rc.height, S.handPref);
+  updateRef();
   $("#targetDesc").innerHTML = l.desc + (l.motion ? ` <b>Lleva movimiento.</b>` : "");
   $("#recLetter").textContent = l.id;
   updateRecCount();
   document.querySelectorAll("#alphabet button").forEach((b) => b.classList.toggle("sel", b.dataset.id === id));
+}
+
+// ---------------------------------------------------------------- Referencia: foto INSOR, video o mano 3D
+const REF = { tab: store.get("refTab", "photo"), mirror: null };
+
+function updateRef() {
+  const id = S.target;
+  const l = BY_ID[id];
+  const img = $("#refImg");
+  const vid = $("#refVideo");
+  const cv = $("#refCanvas");
+  if (REF.mirror === null) REF.mirror = store.get("refMirror", S.handPref === "right");
+  $("#mirrorRef").checked = REF.mirror;
+  document.querySelectorAll("#refTabs button").forEach((b) => b.classList.toggle("active", b.dataset.ref === REF.tab));
+  for (const el of [img, vid, cv]) el.classList.remove("show");
+  $("#refTabs .mirror").style.visibility = REF.tab === "video" ? "hidden" : "";
+
+  const fm = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
+  if (REF.tab === "video") {
+    const src = videoEmbedUrl(id);
+    if (vid.dataset.src !== src) {
+      vid.src = src;
+      vid.dataset.src = src;
+    }
+    vid.classList.add("show");
+    const [a, b] = VIDEO_TIMES[id];
+    $("#refCredit").innerHTML = `Video: <a href="${VIDEO_PAGE}&t=${a}s" target="_blank" rel="noopener">SEÑANTES en YouTube</a> · letra ${id} (${fm(a)}–${fm(b)})`;
+    return;
+  }
+  // fuera de la pestaña de video, detenerlo
+  if (vid.dataset.src) {
+    vid.src = "about:blank";
+    vid.dataset.src = "";
+  }
+  if (REF.tab === "photo" && PHOTOS[id] && !REF.photoFailed) {
+    img.src = PHOTOS[id];
+    img.alt = `Letra ${id} en LSC`;
+    img.classList.add("show");
+    img.classList.toggle("flip", REF.mirror);
+    $("#refCredit").innerHTML = `Foto: <a href="${INSOR_PAGE}" target="_blank" rel="noopener">INSOR · Diccionario de LSC</a>${REF.mirror ? " · vista en espejo, como tu cámara" : " · vista de frente, como te ve otra persona"}`;
+    return;
+  }
+  drawReference(cv.getContext("2d"), l.pose, cv.width, cv.height, S.handPref);
+  cv.classList.add("show");
+  cv.classList.toggle("flip", !REF.mirror); // el dibujo ya está en espejo
+  $("#refCredit").innerHTML = REF.photoFailed && REF.tab === "photo"
+    ? "No se pudo cargar la foto del INSOR; mostrando la ilustración de la app."
+    : "Ilustración generada por la app (esquema aproximado).";
+}
+
+function setupRef() {
+  document.querySelectorAll("#refTabs button").forEach((b) =>
+    b.addEventListener("click", () => {
+      REF.tab = b.dataset.ref;
+      store.set("refTab", REF.tab);
+      updateRef();
+    }),
+  );
+  $("#mirrorRef").addEventListener("change", (e) => {
+    REF.mirror = e.target.checked;
+    store.set("refMirror", REF.mirror);
+    updateRef();
+  });
+  $("#refImg").addEventListener("error", () => {
+    REF.photoFailed = true;
+    updateRef();
+  });
 }
 
 function renderChecks(r) {
@@ -213,6 +280,7 @@ const MODE_HEAD = {
 function setMode(mode) {
   S.mode = mode;
   S.exam = null;
+  document.body.classList.toggle("exam", mode === "exam"); // en el examen no se muestra la respuesta
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
   $("#modeHead").textContent = MODE_HEAD[mode];
   $("#labCard").classList.toggle("hidden", mode !== "lab");
@@ -628,6 +696,8 @@ async function start() {
   $("#error").textContent = "";
   S.handPref = $("#handPref").value;
   store.set("hand", S.handPref);
+  REF.mirror = store.get("refMirror", S.handPref === "right");
+  updateRef();
   try {
     video.srcObject = await navigator.mediaDevices.getUserMedia({
       video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
@@ -654,5 +724,6 @@ document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("cli
 $("#handPref").value = S.handPref;
 $("#startBtn").addEventListener("click", start);
 buildAlphabet();
+setupRef();
 setupLab();
 setMode("learn");

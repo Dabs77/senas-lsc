@@ -33,7 +33,6 @@
         <div id="modeHead"></div>
         <div class="targetRow">
           <div id="targetLetter">A</div>
-          <canvas id="refCanvas" width="240" height="240" title="Referencia: así se ve en tu cámara (espejo)"></canvas>
           <div id="ringWrap">
             <svg viewBox="0 0 120 120" id="ring">
               <circle cx="60" cy="60" r="52" class="bg" />
@@ -41,6 +40,20 @@
             </svg>
             <div id="scoreTxt">0%</div>
           </div>
+        </div>
+        <div id="refBox">
+          <div id="refTabs">
+            <button data-ref="photo">📷 Foto</button>
+            <button data-ref="video">▶️ Video</button>
+            <button data-ref="3d">🖐 3D</button>
+            <label class="mirror" title="Muestra la referencia como la verías en tu cámara (espejo)"><input type="checkbox" id="mirrorRef" /> 🪞 Espejo</label>
+          </div>
+          <div id="refView">
+            <img id="refImg" alt="" referrerpolicy="no-referrer" />
+            <iframe id="refVideo" title="Video de la letra" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            <canvas id="refCanvas" width="600" height="536"></canvas>
+          </div>
+          <div id="refCredit" class="muted"></div>
         </div>
         <p id="targetDesc"></p>
         <ul id="checks"></ul>
