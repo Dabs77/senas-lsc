@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aprende LSC · Alfabeto en Lengua de Señas Colombiana</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="top">
+    <div class="brand">🤟 <b>Aprende LSC</b> <span>Alfabeto dactilológico colombiano</span></div>
+    <nav id="tabs">
+      <button data-mode="learn" class="active">📖 Aprender</button>
+      <button data-mode="practice">🎯 Practicar</button>
+      <button data-mode="spell">🔤 Deletrear</button>
+      <button data-mode="exam">📝 Examen</button>
+      <button data-mode="lab">🔬 Laboratorio</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="camWrap">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div id="detected"><small>Detecto</small><b id="detLetter">–</b></div>
+      <div id="handInfo"></div>
+      <div id="flash"></div>
+    </section>
+
+    <aside id="side">
+      <!-- Objetivo actual -->
+      <div id="targetCard" class="card">
+        <div id="modeHead"></div>
+        <div class="targetRow">
+          <div id="targetLetter">A</div>
+          <canvas id="refCanvas" width="240" height="240" title="Referencia: así se ve en tu cámara (espejo)"></canvas>
+          <div id="ringWrap">
+            <svg viewBox="0 0 120 120" id="ring">
+              <circle cx="60" cy="60" r="52" class="bg" />
+              <circle cx="60" cy="60" r="52" class="fg" id="ringFg" />
+            </svg>
+            <div id="scoreTxt">0%</div>
+          </div>
+        </div>
+        <p id="targetDesc"></p>
+        <ul id="checks"></ul>
+        <div id="hold"><i id="holdBar"></i></div>
+        <div id="modeBody"></div>
+      </div>
+
+      <!-- Alfabeto -->
+      <div id="alphabetCard" class="card">
+        <div class="cardTitle">Alfabeto <small id="progressTxt"></small></div>
+        <div id="alphabet"></div>
+      </div>
+
+      <!-- Laboratorio -->
+      <div id="labCard" class="card hidden">
+        <div class="cardTitle">Lo que ve el programa</div>
+        <pre id="features"></pre>
+        <div class="cardTitle">Tus propias referencias</div>
+        <p class="muted">Graba cómo haces (o cómo hace tu profesor) cada letra: el programa la usará como referencia extra para reconocerte mejor.</p>
+        <div class="row">
+          <button id="recBtn" class="btn">⏺ Grabar muestra de <b id="recLetter">A</b></button>
+          <span id="recCount" class="muted"></span>
+        </div>
+        <div class="row">
+          <button id="exportBtn" class="btn ghost">⬇️ Exportar</button>
+          <label class="btn ghost">⬆️ Importar<input type="file" id="importFile" accept=".json" hidden /></label>
+          <button id="wipeBtn" class="btn ghost">🗑️ Borrar muestras</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="start">
+    <div class="card startCard">
+      <h1>🤟 Aprende el alfabeto de la LSC</h1>
+      <p>El programa te muestra cada letra del alfabeto dactilológico de la <b>Lengua de Señas Colombiana</b>, mira tu mano con la cámara y te dice qué corregir.</p>
+      <p class="muted">Todo se procesa en tu navegador: el video no sale de tu equipo.</p>
+      <div class="row center">
+        <label>Mano con la que deletreas:
+          <select id="handPref">
+            <option value="right">Derecha</option>
+            <option value="left">Izquierda</option>
+          </select>
+        </label>
+      </div>
+      <button id="startBtn" class="btn big">Activar cámara</button>
+      <p id="error" class="error"></p>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
